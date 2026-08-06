@@ -1,0 +1,50 @@
+{
+  "_comment": "local_ai_config.md Phase 4. 모델 추가는 models 배열에 항목만 append 하면 된다 (러너에 하드코딩된 태그 없음).",
+
+  "ollama_host": "http://localhost:11434",
+
+  "shared": {
+    "num_ctx": 8192,
+    "timeout_sec": 600,
+    "keep_alive_between_calls": "10m",
+    "keep_alive_after_model_done": 0,
+    "_num_ctx_note": "두 모델에 동일하게 적용해야 비교가 유효하다. 모델 최대치(qwen3-vl 262144)로 두면 KV 캐시만으로 8GB가 소진되므로 절대 금지.",
+    "_timeout_note": "스펙 기본은 300이나, CPU 오프로딩 시 prefill이 느려 타임아웃이 나므로 트러블슈팅표 권장치 600으로 시작한다."
+  },
+
+  "models": [
+    {
+      "alias": "qwen3vl",
+      "tag": "qwen3-vl:4b",
+      "image_before_text": true,
+      "options": {
+        "temperature": 1,
+        "top_p": 0.95,
+        "top_k": 20
+      },
+      "system": null,
+      "notes": "Phase 2.2 'ollama show qwen3-vl:4b --parameters' 실측 내장값으로 교체 완료 (temperature 1 / top_p 0.95 / top_k 20). 스펙 초안의 0.7/0.8/20과 다름 — 차이는 SETUP_LOG.md에 기록. capabilities: completion, vision, tools, thinking / quantization Q4_K_M / 내장 context length 262144. thinking은 1차 실험에서 비활성(system=null)."
+    },
+    {
+      "alias": "gemma4e2b",
+      "tag": "gemma4:e2b",
+      "image_before_text": true,
+      "options": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64
+      },
+      "system": null,
+      "notes": "Gemma 4 공식 권장 샘플링. system에 '<|think|>' 토큰을 넣으면 thinking 모드가 켜짐 — 비교 공정성을 위해 기본은 null(비활성) 유지."
+    }
+  ],
+
+  "_future": [
+    {
+      "alias": "gemma4e4b",
+      "tag": "gemma4:e4b",
+      "enabled": false,
+      "notes": "이번 범위 외. 8GB에서는 부분 오프로딩 전제. 쓰려면 이 객체를 models 배열로 옮기고 enabled 키를 제거."
+    }
+  ]
+}
